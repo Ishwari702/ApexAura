@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+   pom.xml — Maven Build File
+  ============================================================
+
+   PURPOSE:
+   Maven is a build tool for Java projects. This file tells Maven:
+   1. What your project is (groupId, artifactId, version)
+   2. What external libraries (dependencies) it needs
+   3. How to package it (as a .war file for Tomcat)
+   4. What Java version to use
+
+   HOW TO BUILD:
+     mvn clean package
+   This creates: target/ApexAura.war
+
+   HOW TO DEPLOY:
+     Copy ApexAura.war to Tomcat's webapps/ folder.
+     Tomcat automatically unpacks and deploys it.
+
+   DEPENDENCIES EXPLAINED:
+   - jakarta.servlet-api    → The Servlet API (HttpServlet, HttpServletRequest, etc.)
+                              provided: Tomcat already includes this. Don't bundle it.
+   - mysql-connector-j      → MySQL JDBC driver. Needed at runtime.
+   - jakarta.servlet.jsp.jstl → JSTL for JSP tags (<c:forEach>, etc.)
+  ============================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ── Project Identity ──────────────────────────────────────── -->
+    <groupId>com.apexaura</groupId>
+    <artifactId>ApexAura</artifactId>
+    <version>1.0.0</version>
+
+    <!--
+      packaging: war = Web Application Archive
+      A .war file is the standard Java web app format.
+      Tomcat can deploy .war files directly.
+    -->
+    <packaging>war</packaging>
+
+    <name>ApexAura Digital Agency Backend</name>
+    <description>
+        Java Servlet + JDBC + MySQL backend for the ApexAura website.
+        Educational project demonstrating Advanced Java concepts.
+    </description>
+
+    <!-- ── Global Properties ─────────────────────────────────────── -->
+    <properties>
+        <!-- Use Java 17 (LTS version, compatible with Tomcat 10+) -->
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Dependency versions — change here to update everywhere -->
+        <servlet.api.version>6.0.0</servlet.api.version>
+        <mysql.connector.version>8.3.0</mysql.connector.version>
+        <jstl.version>3.0.1</jstl.version>
+    </properties>
+
+    <!-- ── Dependencies ──────────────────────────────────────────── -->
+    <dependencies>
+
+        <!--
+          Jakarta Servlet API
+          The core Servlet API: HttpServlet, HttpServletRequest, etc.
+
+          scope="provided":
+          Tomcat ships with this library. We need it to COMPILE,
+          but we do NOT want to bundle it in our .war file.
+          If we bundled it, there would be a version conflict with Tomcat.
+        -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>${servlet.api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+          Jakarta JSP API
+          Also provided by Tomcat. Needed to compile JSP-related code.
+        -->
+        <dependency>
+            <groupId>jakarta.servlet.jsp</groupId>
+            <artifactId>jakarta.servlet.jsp-api</artifactId>
+            <version>3.1.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+          MySQL Connector/J — The JDBC Driver
+          This is the bridge between Java and MySQL.
+          It must be bundled in the .war (no scope = "compile" = bundled).
+
+          HOW JDBC DRIVERS WORK:
+          Class.forName("com.mysql.cj.jdbc.Driver") loads this jar
+          and registers the driver with Java's DriverManager.
+          DriverManager.getConnection(url, user, pass) then uses it.
+        -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql.connector.version}</version>
+        </dependency>
+
+        <!--
+          JSTL — JSP Standard Tag Library
+          Provides tags like <c:forEach>, <c:if>, <c:choose> used in admin.jsp.
+          Must be bundled in the .war.
+        -->
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>${jstl.version}</version>
+        </dependency>
+
+        <!-- JSTL implementation (runtime) -->
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>${jstl.version}</version>
+        </dependency>
+
+    </dependencies>
+
+    <!-- ── Build Configuration ───────────────────────────────────── -->
+    <build>
+        <!--
+          finalName: The name of the generated .war file.
+          target/ApexAura.war → deploy to Tomcat as /ApexAura context.
+          If you name it ROOT.war, it deploys at http://localhost:8080/
+        -->
+        <finalName>ApexAura</finalName>
+
+        <plugins>
+            <!--
+              Maven Compiler Plugin
+              Tells Maven which Java version to use when compiling .java files.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.12.1</version>
+                <configuration>
+                    <source>17</source>
+                    <target>17</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <!--
+              Maven WAR Plugin
+              Controls how the .war file is built.
+              failOnMissingWebXml=false: OK if web.xml is not present
+              (since we use @WebServlet annotation instead).
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <warSourceDirectory>src/main/webapp</warSourceDirectory>
+                </configuration>
+            </plugin>
+
+            <!--
+              Tomcat Maven Plugin (optional)
+              Lets you run Tomcat directly from Maven: mvn tomcat7:run
+              Useful for quick testing without manually deploying the .war.
+            -->
+            <plugin>
+                <groupId>org.apache.tomcat.maven</groupId>
+                <artifactId>tomcat7-maven-plugin</artifactId>
+                <version>2.2</version>
+                <configuration>
+                    <port>8080</port>
+                    <path>/ApexAura</path>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

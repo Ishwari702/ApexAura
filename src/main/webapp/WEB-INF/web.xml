@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+   web.xml — Deployment Descriptor
+  ============================================================
+
+   PURPOSE:
+   This is the configuration file for your Java web application.
+   Tomcat reads this file at startup to understand how your app
+   is structured and which URLs map to which Servlets.
+
+   LOCATION:
+   This file MUST be at: src/main/webapp/WEB-INF/web.xml
+   The WEB-INF folder is special — it is NEVER accessible directly
+   from the browser. web.xml is protected automatically.
+
+   WHAT WE CONFIGURE HERE:
+   1. App metadata (display-name, description)
+   2. Servlet declarations (what class handles what)
+   3. Servlet mappings (which URL pattern → which Servlet)
+   4. Welcome files (default page when user visits root URL)
+   5. Error pages (custom 404 and 500 pages)
+   6. Session configuration
+
+   NOTE ON ANNOTATIONS:
+   Since we use @WebServlet in ContactServlet.java,
+   the servlet declaration here is technically optional.
+   It's included for completeness and as a learning reference.
+   In a real project you'd pick one approach — annotation OR web.xml.
+  ============================================================
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <!-- ── App Metadata ─────────────────────────────────────────── -->
+    <display-name>ApexAura Digital Agency</display-name>
+    <description>
+        Backend for ApexAura — handles contact form submissions,
+        admin inquiry management, and JDBC/MySQL persistence.
+    </description>
+
+    <!-- ── Servlet Declaration ──────────────────────────────────── -->
+    <!--
+        This declares the Servlet and gives it a logical name.
+        The <servlet-class> must match the fully qualified class name
+        (package + class name) of your Java Servlet.
+    -->
+   
+
+    <!-- ── Welcome Files ────────────────────────────────────────── -->
+    <!--
+        When a user visits http://localhost:8080/ApexAura/
+        Tomcat looks for these files in order and serves the first one found.
+    -->
+    <welcome-file-list>
+       
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
+
+    <!-- ── Session Configuration ────────────────────────────────── -->
+    <!--
+        Sets how long a user's session stays alive without activity.
+        30 minutes is standard. Sessions are used for things like
+        "remember login state" (not used in this project currently).
+    -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <!-- ── Error Pages ──────────────────────────────────────────── -->
+    <!--
+        Custom error pages instead of Tomcat's default ugly stack trace.
+        You'd create error-404.jsp and error-500.jsp in the webapp folder.
+    -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error-404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error-500.jsp</location>
+    </error-page>
+
+</web-app>
